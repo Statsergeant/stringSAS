@@ -45,46 +45,7 @@ sas_scan <- function(x, n, delimiters = NULL) {
     )
   }
 
-  # Validate delimiters
-  if (!is.null(delimiters) &&
-      (!is.character(delimiters) ||
-       length(delimiters) != 1L ||
-       is.na(delimiters))) {
-    stop(
-      "`delimiters` must be NULL or one non-missing string.",
-      call. = FALSE
-    )
-  }
-
-  # Build delimiter pattern
-  if (is.null(delimiters)) {
-
-    # Default: whitespace
-    pattern <- "[[:space:]]+"
-
-  } else if (identical(delimiters, "")) {
-
-    # Empty delimiter string means no splitting
-    pattern <- NULL
-
-  } else {
-
-    # Escape regex metacharacters by matching each
-    # delimiter literally through a character class.
-    delimiter_chars <- strsplit(
-      delimiters, "", fixed = TRUE
-    )[[1L]]
-
-    escaped <- vapply(delimiter_chars, function(ch) {
-      if (ch %in% c("\\", "-", "]", "^", "[")) {
-        paste0("\\", ch)
-      } else {
-        ch
-      }
-    }, character(1))
-
-    pattern <- paste0("[", paste0(escaped, collapse = ""), "]+")
-  }
+  pattern <- .sas_delimiter_pattern(delimiters)
 
   vapply(x, function(value) {
 
@@ -121,4 +82,35 @@ sas_scan <- function(x, n, delimiters = NULL) {
     words[[index]]
 
   }, character(1), USE.NAMES = FALSE)
+}
+
+.sas_delimiter_pattern <- function(delimiters) {
+  if (!is.null(delimiters) &&
+      (!is.character(delimiters) ||
+       length(delimiters) != 1L ||
+       is.na(delimiters))) {
+    stop(
+      "`delimiters` must be NULL or one non-missing string.",
+      call. = FALSE
+    )
+  }
+
+  if (is.null(delimiters)) {
+    return("[[:space:]]+")
+  }
+
+  if (identical(delimiters, "")) {
+    return(NULL)
+  }
+
+  delimiter_chars <- strsplit(delimiters, "", fixed = TRUE)[[1L]]
+  escaped <- vapply(delimiter_chars, function(ch) {
+    if (ch %in% c("\\", "-", "]", "^", "[")) {
+      paste0("\\", ch)
+    } else {
+      ch
+    }
+  }, character(1))
+
+  paste0("[", paste0(escaped, collapse = ""), "]+")
 }

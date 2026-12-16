@@ -40,7 +40,7 @@ Install the development version from GitHub:
 remotes::install_github("Statsergeant/stringSAS")
 ```
 
-After the package is published on CRAN:
+Install the released version from CRAN:
 
 ```{r cran-installation, eval=FALSE}
 install.packages("stringSAS")
@@ -56,6 +56,17 @@ install.packages("stringSAS")
 | `sas_catx()` | Concatenate strings with a delimiter |
 | `sas_find()` | Find a substring's position |
 | `sas_tranwrd()` | Replace substrings |
+| `sas_strip()` | Remove leading and trailing spaces |
+| `sas_trimn()` | Remove trailing spaces |
+| `sas_lengthn()` | Count characters excluding trailing spaces |
+| `sas_anydigit()` | Find the first digit |
+| `sas_notdigit()` | Find the first character outside digits |
+| `sas_translate()` | Replace individual characters using a mapping |
+| `sas_cats()` | Concatenate trimmed strings without a delimiter |
+| `sas_compbl()` | Collapse multiple consecutive spaces into a single space |
+| `sas_propcase()` | Convert words to proper case using SAS delimiters |
+| `sas_countw()` | Count words using delimiters |
+| `sas_round()` | Round numbers to an increment, with ties away from zero |
 
 ## Quick Examples
 
@@ -66,13 +77,31 @@ sas_compress("AB-123", "-")
 
 sas_scan("STUDY-001-002", 2, "-")
 
+sas_countw("STUDY-001-002", "-")
+
 sas_substr("STUDY001", 1, 5)
 
 sas_catx("-", "STUDY", "001", "002")
 
+sas_cats(" STUDY ", " 001 ")
+
 sas_find("Hello World", "World")
 
 sas_tranwrd("A-B-C", "-", "_")
+
+sas_compbl("A   B    C")
+
+sas_propcase("ADVERSE EVENT (MILD)")
+
+sas_strip("  STUDY01  ")
+
+sas_anydigit("SITE-012")
+
+sas_translate("A/B-C", "__", "/-")
+
+sas_round(c(2.5, -2.5))
+
+sas_round(c(1.005, -1.005), unit = 0.01)
 ```
 
 ## Using stringSAS with dplyr
@@ -89,16 +118,24 @@ dm <- tibble(
     "ABC-001-0001",
     "ABC-002-0002",
     "XYZ-003-0003"
-  )
+  ),
+  aedecod = c(
+    "  HEADACHE   (MILD) ",
+    "NAUSEA  /  VOMITING",
+    "INJECTION-SITE   PAIN"
+  ),
+  aval = c(1.005, 2.345, -0.001)
 )
 
 dm %>%
   mutate(
     study = sas_scan(usubjid, 1, "-"),
-    site = sas_scan(usubjid, 2, "-"),
-    subject = sas_scan(usubjid, 3, "-"),
-    clean_id = sas_compress(usubjid, "-")
-  )
+    n_parts = sas_countw(usubjid, "-"),
+    clean_id = sas_compress(usubjid, "-"),
+    term = sas_propcase(sas_compbl(sas_strip(aedecod))),
+    aval_r = sas_round(aval, unit = 0.01)
+  ) %>%
+  select(study, n_parts, clean_id, term, aval_r)
 ```
 
 ## Design Philosophy

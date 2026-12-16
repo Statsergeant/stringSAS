@@ -9,8 +9,8 @@ sas_substr(x, start, length = NULL)
 \arguments{
 \item{x}{A character vector.}
 
-\item{start}{A single numeric starting position.
-Positions are 1-based.}
+\item{start}{A single finite integer starting position.
+Positions are 1-based. Non-positive values are clamped to \code{1}.}
 
 \item{length}{A single non-negative integer indicating
 the number of characters to extract.

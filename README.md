@@ -37,7 +37,7 @@ Install the development version from GitHub:
 remotes::install_github("Statsergeant/stringSAS")
 ```
 
-After the package is published on CRAN:
+Install the released version from CRAN:
 
 ``` r
 install.packages("stringSAS")
@@ -45,14 +45,25 @@ install.packages("stringSAS")
 
 ## Available Functions
 
-| Function         | Description                               |
-|------------------|-------------------------------------------|
-| `sas_compress()` | Remove or retain selected characters      |
-| `sas_scan()`     | Extract words by position                 |
-| `sas_substr()`   | Extract substrings by position and length |
-| `sas_catx()`     | Concatenate strings with a delimiter      |
-| `sas_find()`     | Find a substring’s position               |
-| `sas_tranwrd()`  | Replace substrings                        |
+| Function          | Description                                              |
+|-------------------|----------------------------------------------------------|
+| `sas_compress()`  | Remove or retain selected characters                     |
+| `sas_scan()`      | Extract words by position                                |
+| `sas_substr()`    | Extract substrings by position and length                |
+| `sas_catx()`      | Concatenate strings with a delimiter                     |
+| `sas_find()`      | Find a substring’s position                              |
+| `sas_tranwrd()`   | Replace substrings                                       |
+| `sas_strip()`     | Remove leading and trailing spaces                       |
+| `sas_trimn()`     | Remove trailing spaces                                   |
+| `sas_lengthn()`   | Count characters excluding trailing spaces               |
+| `sas_anydigit()`  | Find the first digit                                     |
+| `sas_notdigit()`  | Find the first character outside digits                  |
+| `sas_translate()` | Replace individual characters using a mapping            |
+| `sas_cats()`      | Concatenate trimmed strings without a delimiter          |
+| `sas_compbl()`    | Collapse multiple consecutive spaces into a single space |
+| `sas_propcase()`  | Convert words to proper case using SAS delimiters        |
+| `sas_countw()`    | Count words using delimiters                             |
+| `sas_round()`     | Round numbers to an increment, with ties away from zero  |
 
 ## Quick Examples
 
@@ -71,6 +82,12 @@ sas_scan("STUDY-001-002", 2, "-")
     ## [1] "001"
 
 ``` r
+sas_countw("STUDY-001-002", "-")
+```
+
+    ## [1] 3
+
+``` r
 sas_substr("STUDY001", 1, 5)
 ```
 
@@ -83,6 +100,12 @@ sas_catx("-", "STUDY", "001", "002")
     ## [1] "STUDY-001-002"
 
 ``` r
+sas_cats(" STUDY ", " 001 ")
+```
+
+    ## [1] "STUDY001"
+
+``` r
 sas_find("Hello World", "World")
 ```
 
@@ -93,6 +116,48 @@ sas_tranwrd("A-B-C", "-", "_")
 ```
 
     ## [1] "A_B_C"
+
+``` r
+sas_compbl("A   B    C")
+```
+
+    ## [1] "A B C"
+
+``` r
+sas_propcase("ADVERSE EVENT (MILD)")
+```
+
+    ## [1] "Adverse Event (Mild)"
+
+``` r
+sas_strip("  STUDY01  ")
+```
+
+    ## [1] "STUDY01"
+
+``` r
+sas_anydigit("SITE-012")
+```
+
+    ## [1] 6
+
+``` r
+sas_translate("A/B-C", "__", "/-")
+```
+
+    ## [1] "A_B_C"
+
+``` r
+sas_round(c(2.5, -2.5))
+```
+
+    ## [1]  3 -3
+
+``` r
+sas_round(c(1.005, -1.005), unit = 0.01)
+```
+
+    ## [1]  1.01 -1.01
 
 ## Using stringSAS with dplyr
 
@@ -109,24 +174,32 @@ dm <- tibble(
     "ABC-001-0001",
     "ABC-002-0002",
     "XYZ-003-0003"
-  )
+  ),
+  aedecod = c(
+    "  HEADACHE   (MILD) ",
+    "NAUSEA  /  VOMITING",
+    "INJECTION-SITE   PAIN"
+  ),
+  aval = c(1.005, 2.345, -0.001)
 )
 
 dm %>%
   mutate(
     study = sas_scan(usubjid, 1, "-"),
-    site = sas_scan(usubjid, 2, "-"),
-    subject = sas_scan(usubjid, 3, "-"),
-    clean_id = sas_compress(usubjid, "-")
-  )
+    n_parts = sas_countw(usubjid, "-"),
+    clean_id = sas_compress(usubjid, "-"),
+    term = sas_propcase(sas_compbl(sas_strip(aedecod))),
+    aval_r = sas_round(aval, unit = 0.01)
+  ) %>%
+  select(study, n_parts, clean_id, term, aval_r)
 ```
 
     ## # A tibble: 3 × 5
-    ##   usubjid      study site  subject clean_id  
-    ##   <chr>        <chr> <chr> <chr>   <chr>     
-    ## 1 ABC-001-0001 ABC   001   0001    ABC0010001
-    ## 2 ABC-002-0002 ABC   002   0002    ABC0020002
-    ## 3 XYZ-003-0003 XYZ   003   0003    XYZ0030003
+    ##   study n_parts clean_id   term                aval_r
+    ##   <chr>   <int> <chr>      <chr>                <dbl>
+    ## 1 ABC         3 ABC0010001 Headache (Mild)       1.01
+    ## 2 ABC         3 ABC0020002 Nausea / Vomiting     2.35
+    ## 3 XYZ         3 XYZ0030003 Injection-Site Pain   0
 
 ## Design Philosophy
 
@@ -135,11 +208,11 @@ R.
 
 The package:
 
-- Uses recognizable SAS-style function names.
-- Supports vectorized character inputs.
-- Works naturally with tidyverse pipelines.
-- Preserves R missing values where appropriate.
-- Documents intentional differences from SAS behavior.
+-   Uses recognizable SAS-style function names.
+-   Supports vectorized character inputs.
+-   Works naturally with tidyverse pipelines.
+-   Preserves R missing values where appropriate.
+-   Documents intentional differences from SAS behavior.
 
 Unlike SAS program translation tools, `stringSAS` focuses specifically
 on character manipulation.

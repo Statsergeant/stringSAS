@@ -12,12 +12,11 @@ Authors@R: c(
 Description: Provides SAS-inspired character manipulation functions
     for R users who regularly work with both SAS and R. Includes
     functions for character compression, word extraction, substring
-    operations, concatenation, searching, and replacement. Supports
-    vectorized operations and integration with data manipulation
-    workflows.
+    operations, concatenation, searching, and replacement. Also provides
+    SAS-inspired numeric rounding. Supports vectorized operations and
+    integration with data manipulation workflows.
 License: MIT + file LICENSE
 Encoding: UTF-8
-LazyData: true
 Suggests: 
     testthat (>= 3.0.0)
 Config/testthat/edition: 3

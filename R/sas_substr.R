@@ -5,8 +5,8 @@
 #' a character count, following SAS SUBSTR conventions.
 #'
 #' @param x A character vector.
-#' @param start A single numeric starting position.
-#'   Positions are 1-based.
+#' @param start A single finite integer starting position.
+#'   Positions are 1-based. Non-positive values are clamped to `1`.
 #' @param length A single non-negative integer indicating
 #'   the number of characters to extract.
 #'   If NULL, extracts to the end of the string.

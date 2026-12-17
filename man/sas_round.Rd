@@ -15,14 +15,35 @@ increment. Defaults to 1. Unlike SAS, \code{unit = 0} raises an error.}
 \value{
 A numeric vector. Missing and infinite inputs are preserved,
 and values rounding to zero return positive \code{0}.
-Results use R's double-precision arithmetic.
 }
 \description{
-Rounds halfway values away from zero. A small tolerance on the
-scaled value lets decimal inputs such as \code{1.005} round as expected.
+Rounds values to the nearest multiple of \code{unit}. Halfway values round
+away from zero, following the convention of SAS \code{ROUND()}.
+}
+\details{
+The second argument specifies the distance between successive multiples.
+For hundredths, use \code{sas_round(x, unit = 0.01)}. In \code{\link[base:round]{base::round()}},
+the corresponding precision is specified with \code{digits = 2}.
+
+At an exact tie, base R normally chooses the even multiple. For example,
+\code{round(2.5)} gives 2 and \code{round(3.5)} gives 4. Here, \code{sas_round(2.5)}
+gives 3 and \code{sas_round(-2.5)} gives -3.
+
+Binary floating-point arithmetic can place a decimal value such as
+1.005 just below a halfway point. Like SAS \code{ROUND()}, this function
+treats some near ties as ties (often called \emph{fuzzing}). The tolerance
+applies after scaling by the rounding unit. A value slightly below
+halfway in magnitude can therefore round away from zero.
+The tolerance can differ from SAS, so results near a rounding boundary
+may differ. When exact agreement matters, check those values in SAS.
 }
 \examples{
-sas_round(c(2.5, -2.5))
-sas_round(c(1.005, -1.005), unit = 0.01)
-sas_round(127, unit = 5)
+x <- c(2.5, 3.5, -2.5)
+round(x)       # 2, 4, -2
+sas_round(x)   # 3, 4, -3
+sas_round(c(1.005, -1.005), unit = 0.01)  # 1.01, -1.01
+sas_round(127, unit = 5)                  # 125
+}
+\references{
+\href{https://support.sas.com/documentation/cdl/en/lefunctionsref/63354/HTML/default/p0tj6cmga7p8qln1ejh6ebevm0c9.htm}{SAS ROUND function}
 }

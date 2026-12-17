@@ -1,18 +1,38 @@
 #' Round to the Nearest Multiple of a Unit
 #'
-#' Rounds halfway values away from zero. A small tolerance on the
-#' scaled value lets decimal inputs such as `1.005` round as expected.
+#' Rounds values to the nearest multiple of `unit`. Halfway values round
+#' away from zero, following the convention of SAS `ROUND()`.
 #'
 #' @param x A numeric vector.
 #' @param unit A single positive, finite number giving the rounding
 #'   increment. Defaults to 1. Unlike SAS, `unit = 0` raises an error.
 #' @return A numeric vector. Missing and infinite inputs are preserved,
 #'   and values rounding to zero return positive `0`.
-#'   Results use R's double-precision arithmetic.
+#' @details
+#' The second argument specifies the distance between successive multiples.
+#' For hundredths, use `sas_round(x, unit = 0.01)`. In [base::round()],
+#' the corresponding precision is specified with `digits = 2`.
+#'
+#' At an exact tie, base R normally chooses the even multiple. For example,
+#' `round(2.5)` gives 2 and `round(3.5)` gives 4. Here, `sas_round(2.5)`
+#' gives 3 and `sas_round(-2.5)` gives -3.
+#'
+#' Binary floating-point arithmetic can place a decimal value such as
+#' 1.005 just below a halfway point. Like SAS `ROUND()`, this function
+#' treats some near ties as ties (often called *fuzzing*). The tolerance
+#' applies after scaling by the rounding unit. A value slightly below
+#' halfway in magnitude can therefore round away from zero.
+#' The tolerance can differ from SAS, so results near a rounding boundary
+#' may differ. When exact agreement matters, check those values in SAS.
+#'
+#' @references
+#' [SAS ROUND function](https://support.sas.com/documentation/cdl/en/lefunctionsref/63354/HTML/default/p0tj6cmga7p8qln1ejh6ebevm0c9.htm)
 #' @examples
-#' sas_round(c(2.5, -2.5))
-#' sas_round(c(1.005, -1.005), unit = 0.01)
-#' sas_round(127, unit = 5)
+#' x <- c(2.5, 3.5, -2.5)
+#' round(x)       # 2, 4, -2
+#' sas_round(x)   # 3, 4, -3
+#' sas_round(c(1.005, -1.005), unit = 0.01)  # 1.01, -1.01
+#' sas_round(127, unit = 5)                  # 125
 #' @export
 sas_round <- function(x, unit = 1) {
   if (!is.numeric(x) || is.complex(x) || !is.null(dim(x))) {

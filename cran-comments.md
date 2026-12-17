@@ -1,19 +1,16 @@
-## R CMD check results
+## Update to stringSAS 0.2.0
 
-0 errors | 0 warnings | 1 note
+This update adds 11 functions and fixes custom delimiter handling in
+word scanning, counting, and capitalization. See NEWS.md for details.
 
-* This is a new submission.
+## Check results
 
-## Test environments
+Windows 11 x64, R 4.6.2, C locale
+`R CMD check --as-cran --no-manual`
 
-- Windows, local R installation, `R CMD check --as-cran`
-- Windows, R-devel, win-builder
-- Linux, R-devel, R-hub
+0 errors | 0 warnings | 0 notes
 
-## Additional comments
+All 195 test expectations passed. The PDF manual was excluded from this
+run because the local MiKTeX process stalled during the full check.
 
-This is the first CRAN submission of `stringSAS`, version 0.1.0.
-
-The package provides SAS-inspired character manipulation functions for R, particularly for statistical programmers who regularly work with SAS and R.
-
-The package is designed to reduce the cognitive overhead of switching between the two programming languages.
+Additional delimiter checks passed on Windows with R 4.2.1.

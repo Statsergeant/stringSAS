@@ -45,9 +45,11 @@ sas_propcase <- function(x, delimiters = " /-(.\t") {
       return("")
     }
 
-    chars <- strsplit(tolower(value), "", fixed = TRUE)[[1L]]
+    chars <- strsplit(value, "", fixed = TRUE)[[1L]]
     is_delim <- chars %in% delim_chars
     word_start <- !is_delim & c(TRUE, is_delim[-length(is_delim)])
+    inside_word <- !is_delim & !word_start
+    chars[inside_word] <- tolower(chars[inside_word])
     chars[word_start] <- toupper(chars[word_start])
     paste0(chars, collapse = "")
   }, character(1), USE.NAMES = FALSE)

@@ -99,7 +99,7 @@ sas_scan <- function(x, n, delimiters = NULL) {
     return("[[:space:]]+")
   }
 
-  if (identical(delimiters, "")) {
+  if (!nzchar(delimiters)) {
     return(NULL)
   }
 

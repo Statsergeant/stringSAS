@@ -1,4 +1,4 @@
-# stringSAS (development version)
+# stringSAS 0.2.0
 
 * Added `sas_round()` for rounding to a numeric increment with halfway
   values rounded away from zero.
@@ -10,6 +10,10 @@
 * Added `sas_cats()`, `sas_compbl()`, `sas_propcase()`, and `sas_countw()`
   for delimiter-free concatenation, collapsing repeated blanks, proper-case
   formatting, and word counting.
+* `sas_propcase()` matches custom delimiters before changing case and
+  preserves the original delimiter characters.
+* `sas_scan()` and `sas_countw()` now treat named empty delimiters like
+  unnamed empty delimiters, leaving nonempty strings in one piece.
 
 # stringSAS 0.1.0
 
